@@ -1,0 +1,46 @@
+# Default configuration for N-gram Assisted Speculative Decoding
+# Override any parameter via CLI flags (e.g. --gamma 8)
+
+# Model settings
+model:
+  name: "meta-llama/Llama-3.2-3B-Instruct"
+  device: "cuda"
+  quantize: false
+
+# N-gram storage settings
+ngram_storage:
+  # multi_level (recommended): tries longest context first, falls back to shorter
+  # one_level: uses only exact (n-1)-token context
+  type: "multi_level"
+  # Maximum n-gram order (must be > 1)
+  # Higher values capture longer patterns but may have sparser coverage
+  order: 3
+
+# Generation settings
+generation:
+  # Number of draft tokens per speculative step
+  gamma: 5
+  # Maximum new tokens to generate
+  max_new_tokens: 128
+  # Top-k tokens from target model used to enrich n-gram storage
+  # Set to 1 for NAPD-equivalent (only accepted tokens update storage)
+  filler_top_k: 3
+  # Enable KV-cache for faster target model forward passes
+  use_cache: false
+  # Stop drafting when storage has no prediction for current context
+  stop_if_unknown: false
+  # Run initial target forward pass to prefill cache
+  first_target: true
+
+# Sampling strategy
+sampling:
+  # Options: greedy, multinomial, topk, nucleus, topk_nucleus
+  strategy: "greedy"
+  temperature: 1.0
+  top_k: 50
+  top_p: 0.9
+
+# Input settings
+input:
+  # Apply chat template for instruct-tuned models
+  chat_template: true
